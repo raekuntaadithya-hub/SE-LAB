@@ -9,3 +9,109 @@ minikube service nginx
 kubectl scale deployment nginx --replicas=4
 kubectl get pods
 kubectl get services
+
+
+
+
+Q1. DOCKER COMPOSE – TOMCAT + NGINX
+
+1. CREATE PROJECT FOLDER
+
+mkdir event-management
+cd event-management
+mkdir nginx
+
+2. CREATE docker-compose.yml
+
+services:
+  tomcat:
+    image: tomcat:9.0
+    container_name: tomcat-server
+    ports:
+      - "8080:8080"
+    networks:
+      - event-network
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-server
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - tomcat
+    networks:
+      - event-network
+
+networks:
+  event-network:
+    driver: bridge
+
+3. CREATE NGINX CONFIGURATION
+
+Create file: nginx/default.conf
+
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://tomcat:8080;
+    }
+}
+
+4. START BOTH CONTAINERS
+
+docker compose up -d
+
+5. VERIFY CONTAINERS
+
+docker compose ps
+
+6. CHECK LOGS
+
+docker compose logs
+docker compose logs tomcat
+docker compose logs nginx
+
+7. VERIFY NETWORK
+
+docker network ls
+docker network inspect event-management_event-network
+
+8. VERIFY CONFIGURATION
+
+docker compose config
+docker compose ps
+
+9. ACCESS IN WEB BROWSER
+
+NGINX: http://localhost
+TOMCAT: http://localhost:8080
+
+NGINX receives requests on port 80 and forwards them to Tomcat on port 8080.
+
+NOTE:
+These steps start Tomcat and NGINX. To display the actual Online Event Management System, deploy its WAR file to Tomcat. Without the WAR file, the Tomcat default page may appear.
+
+10. STOP AND REMOVE CONTAINERS
+
+docker compose stop
+docker compose start
+docker compose down
+
+QUICK REVISION
+
+Create containers: docker-compose.yml
+Configure proxy: nginx/default.conf
+Start: docker compose up -d
+Check containers: docker compose ps
+Check logs: docker compose logs
+Check network: docker network ls
+Stop: docker compose stop
+Start stopped containers: docker compose start
+Remove containers and network: docker compose down
+
+IMPORTANT:
+Use http://tomcat:8080 in proxy_pass, not localhost:8080.
+'tomcat' is the service name inside the Docker network.
