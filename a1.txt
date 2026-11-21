@@ -1,10 +1,1 @@
-minikube start
-minikube status
-kubectl create deployment nginx --image=nginx
-kubectl get deployments
-kubectl expose deployment nginx --type=NodePort --port=8090 --target-port=80
-kubectl get services
-minikube service nginx
-kubectl scale deployment nginx --replicas=4
-kubectl get pods
-kubectl get services
+
